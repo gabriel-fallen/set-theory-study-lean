@@ -1,0 +1,10 @@
+name = "SetTheoryStudyGroup"
+version = "0.1.0"
+defaultTargets = ["settheorystudygroup"]
+
+[[lean_lib]]
+name = "SetTheoryStudyGroup"
+
+[[lean_exe]]
+name = "settheorystudygroup"
+root = "Main"
