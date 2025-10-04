@@ -71,3 +71,64 @@ theorem Disj_prop (a b: NSet): Disj a b <-> ∀ x, x ∈ a -> ¬(x ∈ b) := by
     intro xa_to_nxb x xb xa
     have xb_to_false : ¬x ∈ b := xa_to_nxb x xa
     exact (xb_to_false xb)
+
+
+-- Axiom of Separation
+
+axiom Separate : (NSet → Prop) → NSet
+notation "{ " x " | " P " }" => Separate (fun x => P)
+axiom Asep: ∀y (P : NSet → Prop), y ∈ { x | P x } <-> P y
+
+theorem eq_Separate (a: NSet): a = { x | x ∈ a } := by
+  apply (Aeq a ({ x | x ∈ a })).mpr
+  intro x
+  rw [Asep]
+
+
+-- Definition 1.1.2. Power Set
+noncomputable def NPow (a: NSet): NSet := { x | x ⊆ a }
+
+-- Definition 1.1.3.
+noncomputable def NUnion (a b: NSet) := { x | x ∈ a \/ x ∈ b }
+infixl:50 " ∪ " => NUnion
+
+noncomputable def Intr (a b: NSet) := { x | x ∈ a /\ x ∈ b }
+infixl:45 " ∩ " => Intr
+
+noncomputable def Diff (a b: NSet) := { x | x ∈ a /\ ¬(x ∈ b) }
+infix:40 " \\ " => Diff
+-- End Definition 1.1.3.
+
+theorem Disj_by_Intr (a b: NSet): Disj a b <-> (a ∩ b) = ∅ := by
+  rw [Disj]
+  apply Iff.intro
+  case mp =>
+    intro disj
+    rw [Intr, Aeq]
+    intro x
+    apply Iff.intro
+    case mp =>
+      intro xin
+      let disjx := disj x
+      let anb := (Asep x (fun x => x ∈ a ∧ x ∈ b)).mp xin
+      let ninb := disjx.left anb.left
+      let xinb := anb.right
+      contradiction
+    case mpr =>
+      intro xine
+      exfalso
+      exact (Aempty x xine)
+  case mpr =>
+    intro assm x
+    rw [Intr, Aeq] at assm
+    let assm1 := assm x
+    rw [(Asep x fun x => x ∈ a ∧ x ∈ b)] at assm1
+    apply And.intro
+    case left =>
+      intro xina xinb
+      let xine := assm1.mp ⟨xina, xinb⟩
+      exact (Aempty x xine)
+    case right =>
+      intro xinb xina
+      let xine := assm1.mp ⟨xina, xinb⟩
+      exact (Aempty x xine)
